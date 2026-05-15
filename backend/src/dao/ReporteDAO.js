@@ -1,11 +1,10 @@
-// Patron: DAO (Data Access Object)
-// Intencion: aislar acceso a datos del resto de la aplicacion.
-// Solo conoce SQL crudo y mapeo fila <-> objeto.
+// Patron: DAO
 const DatabaseSingleton = require('../patterns/Database');
 
 class ReporteDAO {
   constructor() {
-    this.db = DatabaseSingleton.getInstance().getConnection();
+    this.singleton = DatabaseSingleton.getInstance();
+    this.db = this.singleton.getConnection();
   }
 
   insertar(r) {
@@ -13,7 +12,10 @@ class ReporteDAO {
       INSERT INTO reportes (descripcion, latitud, longitud, direccion, severidad, imagen, reportante)
       VALUES (?, ?, ?, ?, ?, ?, ?)
     `);
-    const info = stmt.run(r.descripcion, r.latitud, r.longitud, r.direccion ?? null, r.severidad, r.imagen ?? null, r.reportante ?? null);
+    const info = stmt.run(
+      r.descripcion, r.latitud, r.longitud,
+      r.direccion ?? null, r.severidad, r.imagen ?? null, r.reportante ?? null
+    );
     return this.obtenerPorId(info.lastInsertRowid);
   }
 
@@ -34,12 +36,12 @@ class ReporteDAO {
   actualizarEstado(id, nuevoEstado, actor) {
     const actual = this.obtenerPorId(id);
     if (!actual) return null;
-    const tx = this.db.transaction(() => {
-      this.db.prepare('UPDATE reportes SET estado = ?, actualizado_en = datetime(\'now\') WHERE id = ?').run(nuevoEstado, id);
+    this.singleton.transaction(() => {
+      this.db.prepare("UPDATE reportes SET estado = ?, actualizado_en = datetime('now') WHERE id = ?")
+        .run(nuevoEstado, id);
       this.db.prepare('INSERT INTO historial_estado (reporte_id, estado_anterior, estado_nuevo, actor) VALUES (?, ?, ?, ?)')
         .run(id, actual.estado, nuevoEstado, actor ?? 'sistema');
     });
-    tx();
     return this.obtenerPorId(id);
   }
 

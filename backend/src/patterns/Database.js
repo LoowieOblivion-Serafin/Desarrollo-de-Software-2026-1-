@@ -1,15 +1,14 @@
 // Patron: SINGLETON
-// Intencion: garantizar una unica instancia de conexion a SQLite.
-// Justificacion: una sola conexion compartida evita locks y desperdicio de recursos.
-const Database = require('better-sqlite3');
+// Garantiza una unica instancia de conexion a SQLite usando el modulo built-in node:sqlite.
+const { DatabaseSync } = require('node:sqlite');
 const path = require('path');
 
 class DatabaseSingleton {
   constructor() {
     if (DatabaseSingleton._instance) return DatabaseSingleton._instance;
     const dbPath = path.join(__dirname, '..', '..', 'baches.db');
-    this.db = new Database(dbPath);
-    this.db.pragma('journal_mode = WAL');
+    this.db = new DatabaseSync(dbPath);
+    this.db.exec('PRAGMA journal_mode = WAL;');
     this._initSchema();
     DatabaseSingleton._instance = this;
   }
@@ -42,6 +41,19 @@ class DatabaseSingleton {
   }
 
   getConnection() { return this.db; }
+
+  /** Ejecuta una funcion dentro de BEGIN/COMMIT. Rollback automatico si lanza. */
+  transaction(fn) {
+    this.db.exec('BEGIN');
+    try {
+      const r = fn();
+      this.db.exec('COMMIT');
+      return r;
+    } catch (e) {
+      this.db.exec('ROLLBACK');
+      throw e;
+    }
+  }
 
   static getInstance() {
     if (!DatabaseSingleton._instance) new DatabaseSingleton();
