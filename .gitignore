@@ -1,0 +1,16 @@
+# Node
+backend/node_modules/
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# SQLite and Logs
+backend/*.db
+backend/*.db-shm
+backend/*.db-wal
+backend/*.db-journal
+backend/*.log
+backend/.env
+
+# OS
+.DS_Store
+Thumbs.db
