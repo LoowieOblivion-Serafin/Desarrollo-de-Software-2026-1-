@@ -1,107 +1,119 @@
-# Patrones de Diseño aplicados
+# Patrones de Diseño aplicados — REBA v2.0
 
-Basados en lo visto en clase (PDF *Patrones de Diseño* — Sem. 6, Sesión 11): **Singleton, Observer, Decorator, Repository, DAO**. Plus los tres principios:
+Basados en lo visto en clase (PDF *Patrones de Diseño* — Sem. 6, Sesión 11) y extendidos con dos más para soportar auth: **Strategy** y **Factory Method**.
 
+> Principios GoF:
 > 1. Programar para una **interfaz**, no una implementación.
-> 2. Favorecer la **composición** frente a la herencia.
+> 2. Favorecer **composición** sobre herencia.
 > 3. **Encapsular** lo que varía.
 
-## 1. Singleton (Creacional)
+## Tabla resumen — qué patrón se usa en qué CU y qué requisito cubre
 
-**Intención:** garantizar una única instancia y un punto global de acceso.
+| # | Patrón | Categoría | Ubicación | CU usados | Requisitos |
+|---|--------|-----------|-----------|-----------|-------------|
+| 1 | Singleton | Creacional | `patterns/Database.js`, `patterns/EventBus.js` | CU-01..08 | RF-07, RNF-04 |
+| 2 | DAO | Acceso a datos | `dao/ReporteDAO.js`, `dao/UsuarioDAO.js`, `dao/AdminDAO.js`, `dao/SesionDAO.js` | CU-01..08 | RF-01, RF-09, RF-11, RF-15, RF-17 |
+| 3 | Repository | DDD | `repositories/ReporteRepository.js` | CU-01, 02, 03, 07 | RF-02, RF-04, RF-05, RF-14 |
+| 4 | Observer | Comportamiento | `patterns/EventBus.js`, `observers/LogObserver.js`, `observers/NotificacionObserver.js`, `observers/AuditObserver.js` | CU-01, 03, 04, 05, 06 | RF-07, RNF-07 |
+| 5 | Decorator | Estructural | `decorators/LoggingServiceDecorator.js` | CU-01, 02, 03 | RNF-04 |
+| 6 | Strategy | Comportamiento | `auth/AuthStrategy.js` | CU-05, 08 | RF-11, RF-16, RF-18 |
+| 7 | Factory Method | Creacional | `patterns/TokenFactory.js` | CU-05, 08 | RF-11, RF-16 |
 
-**Implementación:** `src/patterns/Database.js`, `src/patterns/EventBus.js`
+---
+
+## 1. Singleton
+
+**Dónde:** `DatabaseSingleton` y `EventBus`.
 
 ```js
-class DatabaseSingleton {
-  constructor() {
-    if (DatabaseSingleton._instance) return DatabaseSingleton._instance;
-    this.db = new Database(dbPath);
-    DatabaseSingleton._instance = this;
-  }
-  static getInstance() { ... }
+static getInstance() {
+  if (!DatabaseSingleton._instance) new DatabaseSingleton();
+  return DatabaseSingleton._instance;
 }
 ```
 
-**Por qué aquí:** SQLite es un único archivo; varias conexiones generan bloqueos y desperdicio. Para el `EventBus` queremos que **todos** los observers vean el mismo bus.
+**Por qué:** SQLite con WAL funciona mejor con una sola handle. El `EventBus` debe ser único para que todos los suscriptores reciban los eventos. **Aplica a CU-01..CU-08**.
 
 ---
 
-## 2. DAO (Data Access Object)
+## 2. DAO
 
-**Intención:** separar el acceso a datos del resto de la aplicación.
+**Dónde:** carpeta `dao/`.
 
-**Implementación:** `src/dao/ReporteDAO.js` — sólo SQL crudo y mapeo fila ↔ objeto.
+**Por qué:** aislamos SQL del resto. Si mañana migramos a Postgres, sólo cambian estos archivos. **Aplica a todos los CU**.
+
+---
+
+## 3. Repository
+
+**Dónde:** `ReporteRepository`.
 
 ```js
-class ReporteDAO {
-  insertar(r) { return this.db.prepare('INSERT ...').run(...); }
-  obtenerPorId(id) { ... }
-  listar(filtros) { ... }
-  actualizarEstado(id, estado, actor) { /* transacción */ }
-}
+const TRANSICIONES = { pendiente:['en_proceso','rechazado'], en_proceso:['resuelto','rechazado'], resuelto:[], rechazado:[] };
 ```
 
-**Beneficio:** si mañana se migra a Postgres, sólo cambia este archivo.
+**Por qué:** encapsula las reglas de negocio (transiciones de estado, validación de coordenadas) y expone una abstracción tipo colección. **Aplica a CU-01, 02, 03, 07**.
 
 ---
 
-## 3. Repository (DDD/POEAA)
+## 4. Observer
 
-**Intención:** ofrecer una abstracción tipo *colección en memoria* sobre la persistencia, y centralizar reglas de negocio simples (transiciones de estado).
+**Dónde:** `EventBus.subscribe(evento, observer)` + observers.
 
-**Implementación:** `src/repositories/ReporteRepository.js`
+Eventos disparados:
+- `reporte:creado` (CU-01) → Log + Notificación
+- `reporte:cambio_estado` (CU-03) → Log + Notificación + **AuditObserver**
+- `usuario:registrado` (CU-04) → Log
+- `sesion:abierta` (CU-05, CU-08) → Log
+- `sesion:cerrada` (CU-06) → Log
 
-```js
-const TRANSICIONES = {
-  pendiente:  ['en_proceso', 'rechazado'],
-  en_proceso: ['resuelto', 'rechazado'],
-  resuelto:   [],
-  rechazado:  []
-};
-class ReporteRepository {
-  cambiarEstado(id, nuevoEstado, actor) { /* valida y delega al DAO */ }
-}
-```
-
-**Diferencia con el DAO:** el DAO sólo conoce SQL; el Repository expresa el lenguaje del dominio (`cambiarEstado`, `buscarPorId`).
+**Por qué:** los servicios no conocen quién escucha; añadir un canal nuevo (email, SMS) no toca código existente.
 
 ---
 
-## 4. Observer (Comportamiento)
+## 5. Decorator
 
-**Intención:** definir una dependencia uno-a-muchos para que, cuando un objeto cambie de estado, todos sus observadores sean notificados.
-
-**Implementación:** `src/patterns/EventBus.js` (sujeto) + `src/observers/*.js` (observadores).
-
-```js
-bus.subscribe('reporte:creado', new LogObserver());
-bus.subscribe('reporte:cambio_estado', new NotificacionObserver());
-servicio.crearReporte(...); // dispara bus.notify('reporte:creado', r)
-```
-
-**Beneficio:** el servicio no conoce a quién avisar; añadir un canal nuevo (email, SMS) no cambia su código.
-
----
-
-## 5. Decorator (Estructural)
-
-**Intención:** añadir responsabilidades a un objeto sin alterar su clase.
-
-**Implementación:** `src/decorators/LoggingServiceDecorator.js` envuelve a `ReporteService` y añade `console.log` antes/después de cada operación.
+**Dónde:** `LoggingServiceDecorator` envuelve a `ReporteService`.
 
 ```js
 const servicio = new LoggingServiceDecorator(new ReporteService());
 ```
 
-**Beneficio:** el logging es opcional; se puede componer con otros decorators (auth, metrics) sin modificar `ReporteService`.
+**Por qué:** añade logging sin modificar la clase original. **Aplica a CU-01, 02, 03**.
 
 ---
 
-## Resumen de cumplimiento de principios
+## 6. Strategy (extensión para auth)
 
-| Principio | Aplicación |
-|-----------|------------|
-| Programar para interfaz | Cualquier reemplazo del DAO/Repository implementa los mismos métodos. |
-| Composición sobre herencia | `LoggingServiceDecorator` compone (no hereda) `ReporteService`. |
-| Encapsular lo que varía | Las transiciones de estado están aisladas en un objeto, no esparcidas en `if`s. |
+**Dónde:** `AuthStrategy` (interfaz abstracta), `UsuarioAuthStrategy`, `AdminAuthStrategy`.
+
+```js
+class AuthService {
+  constructor() {
+    this.strategies = { usuario: new UsuarioAuthStrategy(), admin: new AdminAuthStrategy() };
+  }
+  login(tipo, email, password) {
+    return this.strategies[tipo].autenticar(email, password);
+  }
+}
+```
+
+**Por qué:** la verificación de credenciales varía por tipo de sujeto (tabla `usuarios` vs `admins`, con o sin `codigo`). Encapsulamos esa variación. **Aplica a CU-05, CU-08** (cubre RF-11, RF-16, RF-18).
+
+---
+
+## 7. Factory Method (extensión para tokens)
+
+**Dónde:** `TokenFactory.crear(tipo, id)` + `TokenFactory.expiracion(horas)`.
+
+**Por qué:** centraliza la creación del token. Si mañana cambiamos de "string aleatorio" a JWT firmado, solo cambia esta clase. **Aplica a CU-05, CU-08**.
+
+---
+
+## Cumplimiento de los 3 principios
+
+| Principio | Cómo se aplica |
+|-----------|-----------------|
+| Programar para interfaz | `AuthStrategy` define el contrato; `AuthService` no conoce a `Usuario` o `Admin`. |
+| Composición sobre herencia | `LoggingServiceDecorator` compone `ReporteService` en vez de heredar de él. |
+| Encapsular lo que varía | Las TRANSICIONES y las estrategias de auth son objetos que se intercambian. |

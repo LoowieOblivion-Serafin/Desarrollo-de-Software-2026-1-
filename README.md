@@ -1,12 +1,13 @@
-# Sistema de Reporte de Baches — Parcial DS 2026-I
+# Sistema de Reporte de Baches — Parcial DS 2026-I (v2.0)
 
-Implementación del problema 1 de la Práctica Calificada (3 h): plataforma para reportar baches en la vía pública.
+Implementación del problema 1 de la Práctica Calificada (3 h): plataforma para reportar baches en la vía pública con **autenticación** y **separación clara entre usuarios y administradores**.
 
-- **Backend:** Node.js + Fastify + SQLite (`better-sqlite3`).
-- **Frontend:** HTML + CSS + JS vanilla.
-- **Patrones de diseño aplicados (vistos en clase):** Singleton, DAO, Repository, Observer, Decorator.
+- **Backend:** Node.js ≥ 22.5 + Fastify + `node:sqlite` (built-in, sin compilación nativa).
+- **Frontend:** HTML + CSS + JS vanilla con manejo de sesión (Bearer token).
+- **Patrones de diseño (clase + extensión):** Singleton, DAO, Repository, Observer, Decorator, **Strategy**, **Factory Method**.
 - **Workflow:** GitFlow (`main` ← `release/1.0` ← `develop` ← `feature/*`).
 - **API multipart:** subida de imagen del bache.
+- **Tests:** 19/19 pasando (`npm test`).
 
 ## Estructura
 
@@ -71,11 +72,22 @@ Abrir `frontend/index.html` en el navegador (o servir con cualquier servidor est
 | GET    | /uploads/:file             | Servir imagen |
 
 ## Casos de uso implementados
-- **CU-01** Registrar reporte (con imagen).
-- **CU-02** Listar reportes con filtros.
-- **CU-03** Cambiar estado siguiendo el workflow.
 
-Ver `docs/` para detalles.
+### Usuario (vecino)
+- **CU-01** Registrar reporte (anónimo o logueado, asocia `usuario_id`).
+- **CU-04** Registrarme.
+- **CU-05** Iniciar sesión usuario.
+- **CU-06** Cerrar sesión.
+- **CU-07** Ver MIS reportes.
+
+### Administrador municipal
+- **CU-02** Listar todos los reportes.
+- **CU-03** Cambiar estado (queda `admin_revisor_id` + entrada en `historial_estado.admin_id`).
+- **CU-08** Iniciar sesión administrador.
+
+Admins predeterminados (seed): `ADM001 / admin@municipio.gob.pe / admin123`, `ADM002 / inspector1@municipio.gob.pe / inspector123`.
+
+Ver `docs/` para SRS, casos de uso, matriz de actores/permisos, trazabilidad y casos de prueba.
 
 ## GitFlow
 
