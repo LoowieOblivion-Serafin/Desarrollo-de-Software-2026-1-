@@ -9,16 +9,23 @@
 <body>
   <header>
     <h1>Sistema de Reporte de Baches</h1>
-    <nav>
+    <div id="user-bar">
+      <span id="user-label">No autenticado</span>
+      <button id="btn-logout" hidden>Cerrar sesion</button>
+    </div>
+    <nav id="nav">
       <button data-tab="reportar" class="active">Reportar bache</button>
-      <button data-tab="listado">Bandeja de reportes</button>
+      <button data-tab="mis" hidden>Mis reportes</button>
+      <button data-tab="bandeja" hidden>Bandeja admin</button>
+      <button data-tab="auth">Iniciar sesion / Registrarme</button>
     </nav>
   </header>
 
   <main>
-    <!-- CU-01 -->
+    <!-- CU-01 Reportar -->
     <section id="tab-reportar" class="tab visible">
       <h2>CU-01: Registrar bache</h2>
+      <p class="hint">Cualquier persona puede registrar (anonimo). Si inicias sesion, el reporte queda asociado a tu cuenta.</p>
       <form id="form-reporte" enctype="multipart/form-data">
         <label>Descripcion <textarea name="descripcion" required minlength="5"></textarea></label>
         <div class="row">
@@ -34,16 +41,23 @@
             <option value="alta">Alta</option>
           </select>
         </label>
-        <label>Email reportante <input name="reportante" type="email" /></label>
+        <label id="lbl-email-anon">Email reportante (anonimos) <input name="reportante_email" type="email" /></label>
         <label>Imagen del bache <input name="imagen" type="file" accept="image/*" /></label>
         <button type="submit">Enviar reporte</button>
       </form>
       <div id="msg-reportar" class="msg"></div>
     </section>
 
-    <!-- CU-02 + CU-03 -->
-    <section id="tab-listado" class="tab">
-      <h2>CU-02: Bandeja de reportes</h2>
+    <!-- CU-07 Mis reportes (USUARIO) -->
+    <section id="tab-mis" class="tab">
+      <h2>CU-07: Mis reportes</h2>
+      <button id="btn-refrescar-mis">Refrescar</button>
+      <div id="grid-mis"></div>
+    </section>
+
+    <!-- CU-02 + CU-03 (ADMIN) -->
+    <section id="tab-bandeja" class="tab">
+      <h2>Bandeja del administrador (CU-02, CU-03)</h2>
       <div class="filtros">
         <label>Estado
           <select id="filtro-estado">
@@ -65,6 +79,43 @@
         <button id="btn-refrescar">Refrescar</button>
       </div>
       <div id="grid-reportes"></div>
+    </section>
+
+    <!-- CU-04/05/08 Auth -->
+    <section id="tab-auth" class="tab">
+      <div class="auth-grid">
+        <div class="card-form">
+          <h2>CU-05: Iniciar sesion (usuario)</h2>
+          <form id="form-login-usuario">
+            <label>Email <input name="email" type="email" required /></label>
+            <label>Password <input name="password" type="password" required /></label>
+            <button>Entrar como usuario</button>
+          </form>
+          <div class="msg" id="msg-login-usuario"></div>
+        </div>
+
+        <div class="card-form">
+          <h2>CU-08: Iniciar sesion (administrador)</h2>
+          <form id="form-login-admin">
+            <label>Email <input name="email" type="email" value="admin@municipio.gob.pe" required /></label>
+            <label>Password <input name="password" type="password" value="admin123" required /></label>
+            <button>Entrar como admin</button>
+          </form>
+          <div class="msg" id="msg-login-admin"></div>
+          <p class="hint">Admin por defecto: <code>admin@municipio.gob.pe / admin123</code> (ADM001).</p>
+        </div>
+
+        <div class="card-form">
+          <h2>CU-04: Registrarme</h2>
+          <form id="form-registro">
+            <label>Email <input name="email" type="email" required /></label>
+            <label>Nombre <input name="nombre" /></label>
+            <label>Password (>=6) <input name="password" type="password" minlength="6" required /></label>
+            <button>Crear cuenta</button>
+          </form>
+          <div class="msg" id="msg-registro"></div>
+        </div>
+      </div>
     </section>
   </main>
 

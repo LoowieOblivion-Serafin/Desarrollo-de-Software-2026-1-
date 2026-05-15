@@ -2,6 +2,14 @@
 body { font-family: system-ui, sans-serif; margin: 0; background: #f5f6f8; color: #222; }
 header { background: #1f6feb; color: #fff; padding: 1rem 2rem; }
 header h1 { margin: 0 0 .5rem; }
+#user-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: .5rem; font-size: .9rem; }
+#user-bar button { background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.5); }
+.hint { font-size: .85rem; color: #555; margin: -.4rem 0 .8rem; }
+.auth-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
+.card-form { background: #fff; padding: 1.2rem; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.card-form form { box-shadow: none; padding: 0; }
+.card-noimg { height: 140px; display: flex; align-items: center; justify-content: center; background: #eee; border-radius: 4px; color: #888; }
+code { background: #eee; padding: 2px 6px; border-radius: 3px; }
 nav button { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.6); padding: .4rem 1rem; margin-right: .5rem; border-radius: 4px; cursor: pointer; }
 nav button.active { background: #fff; color: #1f6feb; }
 main { padding: 1.5rem 2rem; max-width: 1100px; margin: 0 auto; }
