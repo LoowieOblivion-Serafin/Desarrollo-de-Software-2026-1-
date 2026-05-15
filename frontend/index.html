@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reporte de Baches</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <h1>Sistema de Reporte de Baches</h1>
+    <nav>
+      <button data-tab="reportar" class="active">Reportar bache</button>
+      <button data-tab="listado">Bandeja de reportes</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- CU-01 -->
+    <section id="tab-reportar" class="tab visible">
+      <h2>CU-01: Registrar bache</h2>
+      <form id="form-reporte" enctype="multipart/form-data">
+        <label>Descripcion <textarea name="descripcion" required minlength="5"></textarea></label>
+        <div class="row">
+          <label>Latitud <input name="latitud" type="number" step="0.0001" required /></label>
+          <label>Longitud <input name="longitud" type="number" step="0.0001" required /></label>
+          <button type="button" id="btn-geo">Usar mi ubicacion</button>
+        </div>
+        <label>Direccion <input name="direccion" /></label>
+        <label>Severidad
+          <select name="severidad" required>
+            <option value="baja">Baja</option>
+            <option value="media" selected>Media</option>
+            <option value="alta">Alta</option>
+          </select>
+        </label>
+        <label>Email reportante <input name="reportante" type="email" /></label>
+        <label>Imagen del bache <input name="imagen" type="file" accept="image/*" /></label>
+        <button type="submit">Enviar reporte</button>
+      </form>
+      <div id="msg-reportar" class="msg"></div>
+    </section>
+
+    <!-- CU-02 + CU-03 -->
+    <section id="tab-listado" class="tab">
+      <h2>CU-02: Bandeja de reportes</h2>
+      <div class="filtros">
+        <label>Estado
+          <select id="filtro-estado">
+            <option value="">Todos</option>
+            <option value="pendiente">Pendiente</option>
+            <option value="en_proceso">En proceso</option>
+            <option value="resuelto">Resuelto</option>
+            <option value="rechazado">Rechazado</option>
+          </select>
+        </label>
+        <label>Severidad
+          <select id="filtro-severidad">
+            <option value="">Todas</option>
+            <option value="baja">Baja</option>
+            <option value="media">Media</option>
+            <option value="alta">Alta</option>
+          </select>
+        </label>
+        <button id="btn-refrescar">Refrescar</button>
+      </div>
+      <div id="grid-reportes"></div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

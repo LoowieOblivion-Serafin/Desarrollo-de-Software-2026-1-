@@ -1,0 +1,33 @@
+* { box-sizing: border-box; }
+body { font-family: system-ui, sans-serif; margin: 0; background: #f5f6f8; color: #222; }
+header { background: #1f6feb; color: #fff; padding: 1rem 2rem; }
+header h1 { margin: 0 0 .5rem; }
+nav button { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.6); padding: .4rem 1rem; margin-right: .5rem; border-radius: 4px; cursor: pointer; }
+nav button.active { background: #fff; color: #1f6feb; }
+main { padding: 1.5rem 2rem; max-width: 1100px; margin: 0 auto; }
+.tab { display: none; }
+.tab.visible { display: block; }
+form { display: grid; gap: .8rem; background: #fff; padding: 1.2rem; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.08); max-width: 620px; }
+label { display: flex; flex-direction: column; font-size: .9rem; gap: .25rem; }
+input, select, textarea { padding: .5rem; border: 1px solid #ccc; border-radius: 4px; font: inherit; }
+textarea { min-height: 70px; }
+.row { display: grid; grid-template-columns: 1fr 1fr auto; gap: .5rem; align-items: end; }
+button { background: #1f6feb; color: #fff; border: 0; padding: .5rem 1rem; border-radius: 4px; cursor: pointer; }
+button:hover { background: #1858c2; }
+.msg { margin-top: 1rem; padding: .5rem; border-radius: 4px; }
+.msg.ok { background: #d6f3df; color: #18753c; }
+.msg.err { background: #fbd9d9; color: #8a1f1f; }
+.filtros { display: flex; gap: 1rem; align-items: end; margin-bottom: 1rem; flex-wrap: wrap; }
+#grid-reportes { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
+.card { background: #fff; padding: 1rem; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.08); display: flex; flex-direction: column; gap: .4rem; }
+.card img { width: 100%; height: 140px; object-fit: cover; border-radius: 4px; background: #eee; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: .75rem; font-weight: 600; }
+.badge.pendiente { background: #ffe9a8; color: #6b4f00; }
+.badge.en_proceso { background: #bcdfff; color: #144d8e; }
+.badge.resuelto { background: #c6f1d3; color: #18753c; }
+.badge.rechazado { background: #ddd; color: #555; }
+.badge.alta { background: #fbd9d9; color: #8a1f1f; }
+.badge.media { background: #ffe9a8; color: #6b4f00; }
+.badge.baja { background: #c6f1d3; color: #18753c; }
+.acciones { display: flex; gap: .3rem; flex-wrap: wrap; }
+.acciones button { padding: .25rem .6rem; font-size: .8rem; }
